@@ -154,9 +154,9 @@ export default function SolarSystem() {
           <p>info for {selected}</p>
         </button>
       )}
-      <button className={"button_info-back"} onClick={() => setShowGravity(true)}>
+     {/* <button className={"button_info-back"} onClick={() => setShowGravity(true)}>
         <p>Gravity</p>
-      </button>
+      </button> */}
       <svg
         viewBox={`0 0 ${view} ${view}`}
         className="canvas"
