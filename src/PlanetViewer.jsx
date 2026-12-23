@@ -1,68 +1,82 @@
-import { Canvas, useFrame, useLoader } from "@react-three/fiber"; // 3D viewport provided by @react-three/fiber
-import { useRef, useMemo, useState, useEffect, Suspense } from "react"; //useState k useEffect
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import "./App.css";
 import PLANET_DATA from "./data/planets.json";
+import { PLANETS, smallTexture } from "./data/solarSystem.js";
+import { PlanetBody } from "./scene/PlanetBody.jsx";
+import { Stars } from "./scene/Stars.jsx";
+import { useNoise } from "./scene/useNoise.js";
+import { ArrowIcon } from "./Icons.jsx";
 
-function CustomPlanet({ texturePath, onLoaded }) {
-  const meshRef = useRef();
-  // on load prop on custom planet, react pauses rendering custom planet unti downloading is done for the planet
-  const texture = useLoader(THREE.TextureLoader, texturePath);
+const IDLE_SPIN = 0.12; // radians per second
+const FIELD_OF_VIEW = 35;
+// Text goes below the planet. Keep in step with the same query in App.css.
+const STACKED = "(max-width: 860px) and (orientation: portrait)";
 
-  // useLoader suspends until the texture is ready, so by the time this
-  // component body runs, loading is done — let the parent know
+// Shows the light texture straight away, then swaps in the sharp one
+function useSharpTexture(planetName, sharpPath) {
+  const small = useLoader(THREE.TextureLoader, smallTexture(planetName));
+  const [sharp, setSharp] = useState(null);
+
   useEffect(() => {
-    onLoaded();
-  }, [texture, onLoaded]);
+    let cancelled = false;
+    let loaded = null;
+    new THREE.TextureLoader().load(sharpPath, (texture) => {
+      loaded = texture;
+      if (cancelled) return texture.dispose();
+      texture.anisotropy = 8;
+      setSharp({ path: sharpPath, texture });
+    });
+    return () => {
+      cancelled = true;
+      loaded?.dispose();
+    };
+  }, [sharpPath]);
 
-  // Executes on each frame render
-  useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += 0.005; // Rotation of the earth with a smooth spin effect
-    }
+  return sharp?.path === sharpPath ? sharp.texture : small;
+}
+
+function Planet({ planet, sharpPath, spinRef }) {
+  const map = useSharpTexture(planet.name, sharpPath);
+  const noise = useNoise();
+  const { width, height } = useThree((state) => state.size);
+  const light = useMemo(() => new THREE.Vector3(-8, 4, 10), []);
+  const group = useRef();
+
+  // Fit the planet (and any rings) into the free part of the screen: all of it
+  // on phones, the left-hand side when the text sits beside it.
+  const wide = !window.matchMedia(STACKED).matches;
+  const freeWidth = wide ? width * 0.56 : width;
+  const spanX = planet.ring === "saturn" ? 2.42 : 1.32; // in planet radii
+  const spanY = planet.ring === "uranus" ? 2.25 : 1.32; // its ring stands upright
+  const pixels = Math.min(freeWidth / 2 / spanX, height / 2 / spanY);
+  const unitsPerPixel = (2 * 10 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360)) / height;
+  const x = wide ? (freeWidth - width) / 2 : 0;
+
+  useFrame((_, delta) => {
+    // ease back to the slow idle spin after a drag
+    spinRef.current.speed = THREE.MathUtils.damp(spinRef.current.speed, IDLE_SPIN, 1.6, delta);
+    const scale = pixels * unitsPerPixel;
+    const next = THREE.MathUtils.damp(group.current.scale.x, scale, 7, delta);
+    group.current.scale.setScalar(next);
   });
 
   return (
-    // Container object in 3D space
-    <mesh ref={meshRef} scale={1.8}>
-      {/* A sphere with a radius of 1 unit, segmented into a grid of 64 horizontal and 64 vertical polygons*/}
-      <sphereGeometry args={[1, 64, 64]} />
-      <meshStandardMaterial map={texture} roughness={0.7} metalness={0.1} />
-    </mesh>
-  );
-}
-
-function CustomStars({ count = 2000 }) {
-  const points = useRef();
-
-  // positions for star particles
-  const positions = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i += 3) {
-      pos[i] = (Math.random() - 0.5) * 100; // X
-      pos[i + 1] = (Math.random() - 0.5) * 100; // Y
-      pos[i + 2] = (Math.random() - 0.5) * 100; // Z
-    }
-    return pos;
-  }, [count]);
-
-  return (
-    <points ref={points}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.1}
-        color="#ffffff"
-        sizeAttenuation
-        transparent
-        opacity={0.7}
+    <group ref={group} position={[x * unitsPerPixel, 0, 0]} scale={0.001}>
+      <PlanetBody
+        planet={planet}
+        map={map}
+        noise={noise}
+        light={light}
+        spinRef={spinRef}
+        detail={96}
+        atmosphere={planet.name !== "Mercury"}
       />
-    </points>
+    </group>
   );
 }
 
-export function EarthDetailView({
+export default function PlanetDetailView({
   planetName = "Earth",
   onClose,
   onNext,
@@ -70,75 +84,100 @@ export function EarthDetailView({
   nextPlanetName,
   prevPlanetName,
 }) {
-  // Get info for the requested planet (Earth if not found)
-  const info = PLANET_DATA[planetName] || PLANET_DATA.Earth;
+  const planet = PLANETS.find((p) => p.name === planetName) ?? PLANETS[2];
+  const info = PLANET_DATA[planet.name];
+  const [scrolled, setScrolled] = useState(false);
+  const page = useRef();
+  const spinRef = useRef({ speed: IDLE_SPIN });
+  const drag = useRef(null);
 
-  // Tracks whether the 3D texture is still loading, so we can show a
-  // spinner instead of a blank canvas while it fetches
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Reset the loading state whenever the selected planet changes,
-  // so switching planets shows the spinner again for the new texture
+  // Start each planet's story from the top
   useEffect(() => {
-    setIsLoading(true);
+    page.current.scrollTop = 0;
   }, [planetName]);
 
+  useEffect(() => {
+    function onKey(event) {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") onNext();
+      if (event.key === "ArrowLeft") onPrev();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onNext, onPrev]);
+
+  function handleDragMove(event) {
+    if (!drag.current) return;
+    const seconds = Math.max(event.timeStamp - drag.current.time, 8) / 1000;
+    const speed = ((event.clientX - drag.current.x) * 0.007) / seconds;
+    spinRef.current.speed = THREE.MathUtils.clamp(speed, -7, 7);
+    drag.current = { x: event.clientX, time: event.timeStamp };
+  }
+
   return (
-    <div className="detail-view">
-      <div className="detail-left">
-        {/* Loading overlay shown until CustomPlanet's texture finishes loading */}
-        {isLoading && (
-          <div className="planet-loading">
-            <div className="spinner" />
-            <p>Loading planet...</p>
-          </div>
-        )}
-
-        {/*Canvas:3D Viewport */}
-        <Canvas camera={{ position: [0, 0, 5] }}>
-          <ambientLight intensity={0.8} />
-          {/* Soft lighting */}
-          <directionalLight position={[5, 3, 5]} intensity={1.5} />
-          {/* Simulates distant sunlight hitting the planet */}
-
-          {/* Render the stars in the background */}
-          <CustomStars count={7000} />
-
+    <div
+      className={`detail ${scrolled ? "is-scrolled" : ""}`}
+      ref={page}
+      style={{ "--planet": planet.glow }}
+      onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 140)}
+    >
+      <div
+        className="detail-stage"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, time: event.timeStamp };
+        }}
+        onPointerMove={handleDragMove}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+      >
+        <Canvas flat dpr={[1, 2]} camera={{ position: [0, 0, 10], fov: FIELD_OF_VIEW }}>
+          <Stars count={320} width={34} height={20} z={-8} />
           <Suspense fallback={null}>
-            <CustomPlanet
-              texturePath={info.texture}
-              onLoaded={() => setIsLoading(false)}
-            />
+            <Planet key={planet.name} planet={planet} sharpPath={info.texture} spinRef={spinRef} />
           </Suspense>
         </Canvas>
       </div>
-      <div className="detail-right">
-        <h1 className="text">{planetName}</h1>
-        <p className="text">{info.intro}</p>
+
+      <button className="button detail-back" onClick={onClose}>
+        <ArrowIcon direction="left" />
+        Solar System
+      </button>
+
+      <article className="detail-panel" key={planet.name}>
+        <p className="detail-type">{info.type}</p>
+        <h1>{planet.name}</h1>
+        <p className="detail-intro">{info.intro}</p>
+
+        <dl className="stats">
+          {info.stats.map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd>
+                {stat.value} <span>{stat.unit}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
 
         {info.sections.map((section) => (
-          <div key={section.heading}>
-            <h2 className="text">{section.heading}</h2>
-            <p className="text">{section.text}</p>
-          </div>
+          <section key={section.heading}>
+            <h2>{section.heading}</h2>
+            <p>{section.text}</p>
+          </section>
         ))}
+      </article>
 
-        <div className="nav-buttons">
-          <button className="button" onClick={onPrev}>
-            ← {prevPlanetName}
-          </button>
-          <button className="button" onClick={onNext}>
-            {nextPlanetName} →
-          </button>
-        </div>
-
-        <button
-          className={`button_info button_info-${planetName?.toLowerCase()}`}
-          onClick={onClose}
-        >
-          Back
+      <nav className="detail-nav" aria-label="Other planets">
+        <button className="button" onClick={onPrev}>
+          <ArrowIcon direction="left" />
+          {prevPlanetName}
         </button>
-      </div>
+        <button className="button" onClick={onNext}>
+          {nextPlanetName}
+          <ArrowIcon direction="right" />
+        </button>
+      </nav>
     </div>
   );
 }
