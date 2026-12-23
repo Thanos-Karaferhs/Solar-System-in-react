@@ -4,6 +4,10 @@ An interactive 2D solar system simulation built with React — planets orbit the
 in real time based on their actual relative orbital periods, with a 3D detail view
 for exploring individual planets up close.
 
+![Front view](src/visuals/front.png)
+
+![Earth](src/visuals/earth-d.png)
+
 ## Features
 
 - 8 planets orbiting the sun, animated with `requestAnimationFrame`
