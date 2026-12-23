@@ -1,12 +1,8 @@
 # Solar System
 
-An interactive 2D solar system simulation built with React — planets orbit the sun
+An interactive 3D solar system simulation built with React — planets orbit the sun
 in real time based on their actual relative orbital periods, with a 3D detail view
 for exploring individual planets up close.
-
-![Front view](src/visuals/front.png)
-
-![Earth](src/visuals/earth-d.png)
 
 ## Features
 
@@ -33,4 +29,8 @@ npm install
 npm run dev
 ```
 
-Visit `localhost` using the linked generated on your terminal, or simiply by pressing O+Enter on your keyboard.
+## Front App View
+![Front view](src/visuals/front.png)
+
+## Earth
+![Earth](src/visuals/earth-d.png)
