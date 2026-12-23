@@ -1,7 +1,30 @@
 {
   "Mercury": {
     "texture": "/assets/textures/2k_mercury.jpg",
+    "type": "Rocky planet",
     "intro": "Mercury is the closest planet to the Sun and the smallest in the solar system. It completes an orbit every 88 days, faster than any other planet, which is why the Romans named it after their swift messenger god.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "4,879",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "58.6",
+        "unit": "days"
+      },
+      {
+        "label": "One year",
+        "value": "88",
+        "unit": "days"
+      },
+      {
+        "label": "From the Sun",
+        "value": "0.39",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Surface",
@@ -19,7 +42,30 @@
   },
   "Venus": {
     "texture": "/assets/textures/2k_venus_surface.jpg",
+    "type": "Rocky planet",
     "intro": "Venus is the second planet from the Sun and Earth's closest neighbor in size, which is why it's sometimes called Earth's 'sister planet'. Beneath its thick clouds, though, it's a hostile world.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "12,104",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "243",
+        "unit": "days"
+      },
+      {
+        "label": "One year",
+        "value": "225",
+        "unit": "days"
+      },
+      {
+        "label": "From the Sun",
+        "value": "0.72",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Atmosphere",
@@ -37,7 +83,30 @@
   },
   "Earth": {
     "texture": "/assets/textures/earth_atmos_2048.jpg",
+    "type": "Rocky planet",
     "intro": "Earth is the third planet from the Sun and, as far as we know, the only place in the universe confirmed to support life. It's home to vast oceans, a breathable atmosphere, and a huge diversity of ecosystems.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "12,756",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "23.9",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "365",
+        "unit": "days"
+      },
+      {
+        "label": "From the Sun",
+        "value": "1",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Water and Atmosphere",
@@ -55,7 +124,30 @@
   },
   "Mars": {
     "texture": "/assets/textures/2k_mars.jpg",
+    "type": "Rocky planet",
     "intro": "Mars, the fourth planet from the Sun, is known as the 'Red Planet' because of the iron oxide (rust) that covers its surface. It's the most explored planet besides Earth, and a leading candidate for future human missions.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "6,792",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "24.6",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "687",
+        "unit": "days"
+      },
+      {
+        "label": "From the Sun",
+        "value": "1.52",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Surface Features",
@@ -73,7 +165,30 @@
   },
   "Jupiter": {
     "texture": "/assets/textures/2k_jupiter.jpg",
+    "type": "Gas giant",
     "intro": "Jupiter is the largest planet in the solar system by far — a gas giant so massive that all the other planets could fit inside it combined. It has been observed since ancient times and named after the king of the Roman gods.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "142,984",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "9.9",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "11.9",
+        "unit": "years"
+      },
+      {
+        "label": "From the Sun",
+        "value": "5.2",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "The Great Red Spot",
@@ -91,7 +206,30 @@
   },
   "Saturn": {
     "texture": "/assets/textures/2k_saturn.jpg",
+    "type": "Gas giant",
     "intro": "Saturn is the second-largest planet in the solar system, instantly recognizable for its spectacular ring system. Like Jupiter, it's a gas giant with no solid surface.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "120,536",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "10.7",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "29.5",
+        "unit": "years"
+      },
+      {
+        "label": "From the Sun",
+        "value": "9.5",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "The Rings",
@@ -109,7 +247,30 @@
   },
   "Uranus": {
     "texture": "/assets/textures/2k_uranus.jpg",
+    "type": "Ice giant",
     "intro": "Uranus is the seventh planet from the Sun, an ice giant with a pale blue-green color caused by methane in its atmosphere. It's known for one especially strange feature: the way it spins.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "51,118",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "17.2",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "84",
+        "unit": "years"
+      },
+      {
+        "label": "From the Sun",
+        "value": "19.2",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Sideways Rotation",
@@ -127,7 +288,30 @@
   },
   "Neptune": {
     "texture": "/assets/textures/2k_neptune.jpg",
+    "type": "Ice giant",
     "intro": "Neptune is the eighth and farthest known planet from the Sun, a deep blue ice giant famous for having the most violent weather in the solar system.",
+    "stats": [
+      {
+        "label": "Diameter",
+        "value": "49,528",
+        "unit": "km"
+      },
+      {
+        "label": "One spin",
+        "value": "16.1",
+        "unit": "hours"
+      },
+      {
+        "label": "One year",
+        "value": "165",
+        "unit": "years"
+      },
+      {
+        "label": "From the Sun",
+        "value": "30.1",
+        "unit": "AU"
+      }
+    ],
     "sections": [
       {
         "heading": "Extreme Winds",
