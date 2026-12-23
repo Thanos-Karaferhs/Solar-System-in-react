@@ -22,6 +22,12 @@ for exploring individual planets up close.
 
 ## Getting started
 
+visit
+```bash
+https://solar-system-in-react.vercel.app/
+```
+or
+
 ```bash
 git clone <repo-url>
 cd solar-system
